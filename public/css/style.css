@@ -1,0 +1,766 @@
+/* ==========================================================================
+   Токены
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  --color-ink: #1c2833;
+  --color-ink-muted: #5b6875;
+  --color-paper: #e9eef2;
+  --color-surface: #ffffff;
+  --color-line: #d3dbe2;
+  --color-accent: #1f5fbf;
+  --color-accent-ink: #ffffff;
+  --color-error: #b3261e;
+  --color-success: #1d6b3a;
+  --color-focus: #f5b31b;
+
+  --font-family: 'Onest', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.375rem;
+  --text-xl: 2.25rem;
+  --text-hero: clamp(3.25rem, 9vw, 4.5rem);
+
+  --radius-field: 10px;
+  --radius-widget: 22px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --page-width: 1180px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-ink: #e4eaf0;
+    --color-ink-muted: #9aa8b5;
+    --color-paper: #0f1720;
+    --color-surface: #18222d;
+    --color-line: #2b3a48;
+    --color-accent: #6fa3f0;
+    --color-accent-ink: #0b1a2e;
+    --color-error: #ff8a80;
+    --color-success: #7fd39a;
+  }
+}
+
+/* ==========================================================================
+   База
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-family);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+
+h1, h2, h3, p, dl, dd, figure {
+  margin: 0;
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.18em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Шапка и подвал
+   ========================================================================== */
+
+.app-header,
+.app-main,
+.app-footer {
+  width: min(100% - 2 * var(--space-5), var(--page-width));
+  margin-inline: auto;
+}
+
+.app-header {
+  padding-block: var(--space-7) var(--space-5);
+}
+
+.app-title {
+  font-size: var(--text-hero);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.app-lead {
+  max-width: 34em;
+  margin-top: var(--space-3);
+  color: var(--color-ink-muted);
+}
+
+.app-footer {
+  padding-block: var(--space-7);
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+/* ==========================================================================
+   Форма
+   ========================================================================== */
+
+.search-panel {
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
+}
+
+.coords-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.field-input {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
+  transition: border-color 0.15s ease;
+}
+
+.field-input::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 0.6;
+}
+
+.field-input:hover {
+  border-color: var(--color-ink-muted);
+}
+
+.field-input[aria-invalid='true'] {
+  border-color: var(--color-error);
+  box-shadow: inset 0 0 0 1px var(--color-error);
+}
+
+.field-hint {
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.field-error {
+  min-height: 1.25em;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-error);
+}
+
+.field-error:empty {
+  min-height: 0;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: 1.6rem;
+}
+
+.button {
+  padding: 0.72rem 1.15rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: var(--radius-field);
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.button-primary {
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-accent) 85%, var(--color-ink));
+}
+
+.button-secondary {
+  background: transparent;
+  border-color: var(--color-line);
+}
+
+.button-secondary:hover:not(:disabled) {
+  border-color: var(--color-ink-muted);
+}
+
+.form-status {
+  min-height: 1.5em;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.form-status[data-tone='error'] {
+  color: var(--color-error);
+}
+
+.form-status[data-tone='success'] {
+  color: var(--color-success);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.presets-label {
+  color: var(--color-ink-muted);
+}
+
+.preset {
+  padding: 0.3rem 0.75rem;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+}
+
+.preset:hover {
+  border-color: var(--color-ink-muted);
+}
+
+/* ==========================================================================
+   Доска виджетов
+   ========================================================================== */
+
+.board {
+  margin-top: var(--space-6);
+}
+
+.empty-state {
+  max-width: 34em;
+  padding: var(--space-6) 0;
+  color: var(--color-ink-muted);
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+.widgets-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* ==========================================================================
+   Виджет. Верхняя часть — «окно в небо»: цвет зависит от погоды и времени суток
+   ========================================================================== */
+
+.widget {
+  --sky-from: #8fa3b6;
+  --sky-to: #c9d4de;
+  --sky-ink: #14202b;
+  --sky-ink-soft: rgba(20, 32, 43, 0.72);
+  --sky-control: rgba(255, 255, 255, 0.35);
+
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-widget);
+}
+
+.widget.is-highlighted {
+  animation: widget-highlight 1.2s ease;
+}
+
+@keyframes widget-highlight {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  30% { box-shadow: 0 0 0 4px var(--color-focus); }
+}
+
+.widget-sky {
+  position: relative;
+  min-height: 15.5rem;
+  padding: var(--space-5);
+  color: var(--sky-ink);
+  background: linear-gradient(170deg, var(--sky-from), var(--sky-to));
+  transition: background 0.6s ease;
+}
+
+.widget-header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.widget-heading {
+  min-width: 0;
+}
+
+.widget-place {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.widget-coords {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--sky-ink-soft);
+}
+
+.widget-tools {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--sky-ink);
+  background: var(--sky-control);
+  border: 0;
+  border-radius: 50%;
+}
+
+.icon-button:hover {
+  background: color-mix(in srgb, var(--sky-control) 60%, var(--sky-ink) 15%);
+}
+
+.icon-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.widget[data-state='loading'] [data-action='refresh'] svg {
+  animation: spin 1s linear infinite;
+}
+
+.widget-now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.widget-icon {
+  flex-shrink: 0;
+  width: 6.5rem;
+  height: 6.5rem;
+}
+
+.widget-temperature {
+  font-size: var(--text-hero);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget-condition {
+  margin-top: var(--space-2);
+  font-weight: 500;
+}
+
+.widget-feels {
+  font-size: var(--text-sm);
+  color: var(--sky-ink-soft);
+}
+
+.widget-loading,
+.widget-error {
+  display: none;
+  margin-top: var(--space-6);
+}
+
+.widget-error {
+  gap: var(--space-3);
+}
+
+.widget-error-text {
+  font-weight: 500;
+}
+
+.button-light {
+  justify-self: start;
+  color: var(--sky-ink);
+  background: var(--sky-control);
+}
+
+.widget[data-state='loading'] .widget-now,
+.widget[data-state='error'] .widget-now {
+  display: none;
+}
+
+.widget[data-state='loading'] .widget-loading {
+  display: block;
+}
+
+.widget[data-state='error'] .widget-error {
+  display: grid;
+}
+
+/* Небо по погоде. Ночные варианты темнее. */
+
+.widget[data-weather='clear'][data-daytime='day'] {
+  --sky-from: #2f8ae6;
+  --sky-to: #9fd3ff;
+  --sky-ink: #ffffff;
+  --sky-ink-soft: rgba(255, 255, 255, 0.85);
+  --sky-control: rgba(255, 255, 255, 0.22);
+}
+
+.widget[data-weather='partly-cloudy'][data-daytime='day'] {
+  --sky-from: #5a95d1;
+  --sky-to: #c4dcef;
+  --sky-ink: #0f2236;
+  --sky-ink-soft: rgba(15, 34, 54, 0.75);
+}
+
+.widget[data-weather='cloudy'][data-daytime='day'],
+.widget[data-weather='fog'][data-daytime='day'] {
+  --sky-from: #93a1ae;
+  --sky-to: #dde3e8;
+  --sky-ink: #18242f;
+  --sky-ink-soft: rgba(24, 36, 47, 0.72);
+}
+
+.widget[data-weather='drizzle'][data-daytime='day'],
+.widget[data-weather='rain'][data-daytime='day'] {
+  --sky-from: #45596d;
+  --sky-to: #8da2b4;
+  --sky-ink: #ffffff;
+  --sky-ink-soft: rgba(255, 255, 255, 0.82);
+  --sky-control: rgba(255, 255, 255, 0.18);
+}
+
+.widget[data-weather='snow'][data-daytime='day'] {
+  --sky-from: #7f9bb8;
+  --sky-to: #dfe8f1;
+  --sky-ink: #16283a;
+  --sky-ink-soft: rgba(22, 40, 58, 0.72);
+}
+
+.widget[data-weather='thunder'] {
+  --sky-from: #24243c;
+  --sky-to: #5d5a7c;
+  --sky-ink: #ffffff;
+  --sky-ink-soft: rgba(255, 255, 255, 0.8);
+  --sky-control: rgba(255, 255, 255, 0.16);
+}
+
+.widget[data-daytime='night'] {
+  --sky-from: #0d1838;
+  --sky-to: #2b3f73;
+  --sky-ink: #ffffff;
+  --sky-ink-soft: rgba(255, 255, 255, 0.78);
+  --sky-control: rgba(255, 255, 255, 0.14);
+}
+
+.widget[data-daytime='night'][data-weather='cloudy'],
+.widget[data-daytime='night'][data-weather='fog'],
+.widget[data-daytime='night'][data-weather='drizzle'],
+.widget[data-daytime='night'][data-weather='rain'] {
+  --sky-from: #1b2531;
+  --sky-to: #3e4d5e;
+}
+
+.widget[data-daytime='night'][data-weather='snow'] {
+  --sky-from: #22304a;
+  --sky-to: #55688a;
+}
+
+/* ==========================================================================
+   Детали погоды
+   ========================================================================== */
+
+.widget-body {
+  padding: var(--space-5);
+}
+
+.widget-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--space-4) var(--space-3);
+}
+
+.detail dt {
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.detail dd {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget-map-slot {
+  margin-top: var(--space-5);
+}
+
+.widget-updated {
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+/* ==========================================================================
+   Карта из тайлов OpenStreetMap (без библиотек)
+   ========================================================================== */
+
+.tile-map-viewport {
+  position: relative;
+  height: 13rem;
+  overflow: hidden;
+  background: #dfe6ec;
+  border-radius: 14px;
+}
+
+.tile-map-layer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.tile-map-tile {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  max-width: none;
+  user-select: none;
+}
+
+.tile-map-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 38px;
+  transform: translate(-50%, -100%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.tile-map-marker path {
+  fill: #d93a2b;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.tile-map-marker circle {
+  fill: #ffffff;
+}
+
+.tile-map-zoom {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  gap: 2px;
+}
+
+.tile-map-button {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: #1c2833;
+  background: rgba(255, 255, 255, 0.92);
+  border: 0;
+  border-radius: 8px;
+}
+
+.tile-map-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tile-map-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.tile-map-attribution {
+  color: var(--color-ink-muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  .tile-map-tile {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9);
+  }
+
+  .tile-map-viewport {
+    background: #1d2731;
+  }
+}
+
+/* ==========================================================================
+   Иконки погоды
+   ========================================================================== */
+
+.weather-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.icon-sun-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 24s linear infinite;
+}
+
+.icon-drop,
+.icon-flake {
+  animation: fall 1.4s ease-in infinite;
+}
+
+.icon-flake {
+  animation-duration: 2.6s;
+}
+
+.icon-drop:nth-child(2),
+.icon-flake:nth-child(2) {
+  animation-delay: 0.45s;
+}
+
+.icon-drop:nth-child(3),
+.icon-flake:nth-child(3) {
+  animation-delay: 0.9s;
+}
+
+.icon-bolt {
+  animation: flash 3.2s steps(1) infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fall {
+  0% { transform: translateY(-3px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(6px); opacity: 0; }
+}
+
+@keyframes flash {
+  0%, 70%, 80%, 100% { opacity: 1; }
+  75% { opacity: 0.2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Адаптив
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  .coords-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .form-actions {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+
+  .form-actions .button {
+    flex: 1 1 12rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-header {
+    padding-top: var(--space-6);
+  }
+
+  .search-panel {
+    padding: var(--space-4);
+  }
+
+  .widget-sky,
+  .widget-body {
+    padding: var(--space-4);
+  }
+
+  .widget-icon {
+    width: 5rem;
+    height: 5rem;
+  }
+}

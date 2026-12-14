@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Погода по координатам: температура, ветер, местное время и точка на карте.">
+  <title>Погода</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="app-title">Погода</h1>
+    <p class="app-lead">Введите широту и долготу — покажем погоду в этой точке и отметим её на карте.</p>
+  </header>
+
+  <main class="app-main">
+    <section class="search-panel" aria-labelledby="search-title">
+      <h2 id="search-title" class="visually-hidden">Добавить место</h2>
+
+      <form id="coords-form" class="coords-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="latitude-input">Широта</label>
+          <input id="latitude-input" class="field-input" name="latitude" type="text"
+                 inputmode="decimal" autocomplete="off" spellcheck="false"
+                 placeholder="55.7558" aria-describedby="latitude-hint latitude-error">
+          <span id="latitude-hint" class="field-hint">от −90 до 90</span>
+          <span id="latitude-error" class="field-error"></span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="longitude-input">Долгота</label>
+          <input id="longitude-input" class="field-input" name="longitude" type="text"
+                 inputmode="decimal" autocomplete="off" spellcheck="false"
+                 placeholder="37.6173" aria-describedby="longitude-hint longitude-error">
+          <span id="longitude-hint" class="field-hint">от −180 до 180</span>
+          <span id="longitude-error" class="field-error"></span>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="button button-primary">Показать погоду</button>
+          <button type="button" id="geolocation-button" class="button button-secondary">Моё местоположение</button>
+        </div>
+      </form>
+
+      <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+
+      <div class="presets">
+        <span class="presets-label">Попробовать:</span>
+        <button type="button" class="preset" data-latitude="55.7558" data-longitude="37.6173">Москва</button>
+        <button type="button" class="preset" data-latitude="59.9386" data-longitude="30.3141">Санкт-Петербург</button>
+        <button type="button" class="preset" data-latitude="51.5072" data-longitude="-0.1276">Лондон</button>
+        <button type="button" class="preset" data-latitude="35.6764" data-longitude="139.65">Токио</button>
+        <button type="button" class="preset" data-latitude="-33.8688" data-longitude="151.2093">Сидней</button>
+      </div>
+    </section>
+
+    <section class="board" aria-labelledby="board-title">
+      <h2 id="board-title" class="visually-hidden">Сохранённые места</h2>
+      <p id="empty-state" class="empty-state">
+        Здесь появятся виджеты с погодой. Добавьте первое место через форму выше или выберите город из примеров.
+      </p>
+      <div id="widgets-list" class="widgets-list"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>
+      Данные о погоде — <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>,
+      названия мест и карта — <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.
+    </p>
+  </footer>
+
+  <template id="widget-template">
+    <article class="widget" data-state="loading">
+      <div class="widget-sky">
+        <header class="widget-header">
+          <div class="widget-heading">
+            <h3 class="widget-place">Определяем место…</h3>
+            <p class="widget-coords"></p>
+          </div>
+          <div class="widget-tools">
+            <button type="button" class="icon-button" data-action="refresh" aria-label="Обновить погоду" title="Обновить погоду">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="icon-button" data-action="remove" aria-label="Удалить виджет" title="Удалить виджет">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="widget-now">
+          <div class="widget-icon" aria-hidden="false"></div>
+          <div class="widget-reading">
+            <p class="widget-temperature"></p>
+            <p class="widget-condition"></p>
+            <p class="widget-feels"></p>
+          </div>
+        </div>
+
+        <p class="widget-loading" aria-live="polite">Загружаем погоду…</p>
+
+        <div class="widget-error" role="alert">
+          <p class="widget-error-text"></p>
+          <button type="button" class="button button-light" data-action="retry">Повторить</button>
+        </div>
+      </div>
+
+      <div class="widget-body">
+        <dl class="widget-details">
+          <div class="detail"><dt>Местное время</dt><dd data-field="localTime">—</dd></div>
+          <div class="detail"><dt>Ветер</dt><dd data-field="wind">—</dd></div>
+          <div class="detail"><dt>Порывы</dt><dd data-field="gusts">—</dd></div>
+          <div class="detail"><dt>Влажность</dt><dd data-field="humidity">—</dd></div>
+          <div class="detail"><dt>Давление</dt><dd data-field="pressure">—</dd></div>
+          <div class="detail"><dt>Облачность</dt><dd data-field="cloudCover">—</dd></div>
+          <div class="detail"><dt>Восход</dt><dd data-field="sunrise">—</dd></div>
+          <div class="detail"><dt>Закат</dt><dd data-field="sunset">—</dd></div>
+          <div class="detail"><dt>Днём и ночью</dt><dd data-field="dayRange">—</dd></div>
+        </dl>
+        <div class="widget-map-slot"></div>
+        <p class="widget-updated"></p>
+      </div>
+    </article>
+  </template>
+
+  <template id="map-template">
+    <figure class="tile-map">
+      <div class="tile-map-viewport">
+        <div class="tile-map-layer"></div>
+        <svg class="tile-map-marker" viewBox="0 0 32 44" aria-hidden="true">
+          <path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 43 16 43s15-16 15-27.2C31 7.6 24.3 1 16 1z"/>
+          <circle cx="16" cy="16" r="5.5"/>
+        </svg>
+        <div class="tile-map-zoom">
+          <button type="button" class="tile-map-button" data-zoom-step="1" aria-label="Приблизить карту">+</button>
+          <button type="button" class="tile-map-button" data-zoom-step="-1" aria-label="Отдалить карту">−</button>
+        </div>
+      </div>
+      <figcaption class="tile-map-caption">
+        <a class="tile-map-open" target="_blank" rel="noopener">Открыть на большой карте</a>
+        <a class="tile-map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© участники OpenStreetMap</a>
+      </figcaption>
+    </figure>
+  </template>
+</body>
+</html>
