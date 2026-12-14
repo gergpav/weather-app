@@ -4,7 +4,11 @@
 
 Приложение написано на чистых HTML, CSS и JavaScript (ES-модули), без библиотек, фреймворков и сборщиков.
 
-**Демо:** `http://<адрес-вашего-сервера>/` — подставьте адрес после деплоя (инструкция ниже).
+**Демо:** https://weather-app-e7n8.onrender.com/ — развёрнуто на [Render](https://render.com/) из этого репозитория по `Dockerfile`.
+
+> Сервис на бесплатном тарифе Render засыпает после 15 минут без запросов, поэтому первое открытие может занять до минуты. Дальше страница работает без задержек.
+
+Задеплоить приложение на свой сервер или в свой аккаунт Render можно по инструкции ниже ([Деплой](#деплой)).
 
 ## Возможности
 
@@ -57,7 +61,7 @@
 | Разные изображения под погоду | `icons.js`, `weatherConditions.js`, цвета «неба» в `css/style.css` |
 | Несколько виджетов | `components/widgetBoard.js` |
 | Карта по широте и долготе | `components/tileMap.js` — в каждом виджете своя карта |
-| Деплой и конфигурация в репозитории | `Dockerfile`, `docker-compose.yml`, `nginx/default.conf`, `nginx/host-proxy.conf.example`, `deploy/deploy.sh` |
+| Деплой и конфигурация в репозитории | Демо на Render: https://weather-app-e7n8.onrender.com/. Конфигурация: `Dockerfile`, `docker-compose.yml`, `nginx/default.conf`, `nginx/host-proxy.conf.example`, `deploy/deploy.sh` |
 
 ## Используемые API
 
@@ -132,11 +136,24 @@ docker compose up --build
 # откройте http://localhost
 ```
 
-## Деплой на сервер
+## Деплой
+
+Приложение — статика в Docker-образе с nginx, поэтому его можно развернуть где угодно, где запускаются контейнеры. Ниже два варианта: Render (так развёрнуто демо) и свой сервер.
+
+### Render
+
+1. Форкните репозиторий (или используйте свой) и войдите на [render.com](https://render.com/).
+2. **New → Web Service**, подключите репозиторий.
+3. **Language / Runtime:** `Docker`. Остальные поля оставьте по умолчанию: Render сам найдёт `Dockerfile` в корне и порт 80, который слушает nginx.
+4. Тариф **Free** подходит. Нажмите **Deploy Web Service**.
+
+Через пару минут приложение будет доступно по адресу вида `https://<имя-сервиса>.onrender.com/`. Render сам выдаёт HTTPS, так что кнопка «Моё местоположение» работает сразу. После каждого пуша в выбранную при создании ветку Render пересобирает сервис автоматически.
+
+### Свой сервер
 
 Нужен сервер с Linux, Docker и плагином `docker compose`.
 
-### С помощью скрипта
+#### С помощью скрипта
 
 ```bash
 ./deploy/deploy.sh user@your-server.com
@@ -144,17 +161,17 @@ docker compose up --build
 
 Скрипт копирует проект через `rsync` в `~/weather-app` на сервере и выполняет `docker compose up -d --build`. Приложение будет доступно по адресу `http://your-server.com/`.
 
-### Вручную
+#### Вручную
 
 ```bash
-git clone <адрес-репозитория> weather-app
+git clone https://github.com/gergpav/weather-app.git
 cd weather-app
 docker compose up -d --build
 ```
 
 Порт по умолчанию — 80. Другой порт задаётся переменной окружения: `APP_PORT=8080 docker compose up -d --build`.
 
-### HTTPS (нужен для кнопки «Моё местоположение»)
+#### HTTPS (нужен для кнопки «Моё местоположение»)
 
 Браузеры дают доступ к геолокации только по HTTPS. Остальные функции работают и по HTTP.
 
@@ -162,7 +179,7 @@ docker compose up -d --build
 2. Установите nginx и certbot на сервер, скопируйте `nginx/host-proxy.conf.example` в `/etc/nginx/sites-available/weather`, замените домен и включите сайт.
 3. Выполните `sudo certbot --nginx -d ваш-домен` — certbot сам добавит сертификат и редирект на HTTPS.
 
-### Без Docker
+#### Без Docker
 
 Скопируйте содержимое `public/` в `/usr/share/nginx/html` (или другую папку) и подключите `nginx/default.conf`, поправив `root` при необходимости.
 
